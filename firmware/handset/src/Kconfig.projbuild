@@ -1,0 +1,70 @@
+menu "Unify handset"
+
+    config UNIFY_INPUT_RATE_HZ
+        int "Input sample rate (Hz)"
+        range 250 2000
+        default 1000
+        help
+            Rate at which buttons and the thumbstick are sampled. The hardware
+            timer interrupt wakes the input task at this rate.
+
+    config UNIFY_DEBOUNCE_WINDOW
+        int "Button debounce window (samples)"
+        range 1 8
+        default 8
+        help
+            Consecutive identical samples required before a press or release is
+            accepted. Added latency = window / sample rate (8 ms at 1 kHz).
+            Lower values react faster but reject less contact bounce.
+
+    config UNIFY_ADC_OVERSAMPLE
+        int "Thumbstick ADC samples averaged per axis per cycle"
+        range 1 16
+        default 4
+        help
+            Averaging N back-to-back conversions lowers noise without adding
+            latency. Each conversion costs roughly 10-20 us of input-task time.
+
+    config UNIFY_STICK_CENTER_SAMPLES
+        int "Samples used to measure the stick rest position at boot"
+        range 8 1024
+        default 64
+
+    config UNIFY_STICK_CENTER_MAX_SPREAD
+        int "Max raw spread (counts) accepted while measuring rest position"
+        range 4 1000
+        default 80
+        help
+            If the stick moves (or the signal is noisier than this) during the
+            boot measurement, it is retried. 80 counts is about 2 % of full scale.
+
+    config UNIFY_TELEMETRY_ENABLE
+        bool "Print input telemetry on the console"
+        default y
+
+    choice UNIFY_TELEMETRY_FORMAT
+        prompt "Telemetry format"
+        depends on UNIFY_TELEMETRY_ENABLE
+        default UNIFY_TELEMETRY_READABLE
+        help
+            Readable prints one plain-English line per change, e.g.
+            "Index L pressed" or "Stick Up-Right". CSV prints the full
+            machine-parseable $IN/$ST stream for logging and analysis.
+
+        config UNIFY_TELEMETRY_READABLE
+            bool "Readable (events only)"
+        config UNIFY_TELEMETRY_CSV
+            bool "CSV ($IN / $ST stream)"
+    endchoice
+
+    config UNIFY_TELEMETRY_RATE_HZ
+        int "Telemetry poll / line rate (Hz)"
+        depends on UNIFY_TELEMETRY_ENABLE
+        range 1 200
+        default 50
+        help
+            CSV mode: $IN lines per second. Readable mode: how often the
+            state is checked for changes. A press-and-release shorter than
+            one period may not be shown (50 Hz = 20 ms).
+
+endmenu

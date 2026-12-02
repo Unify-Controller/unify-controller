@@ -1,0 +1,319 @@
+<!doctype html>
+<!--
+  Unify handset - input viewer
+  ============================
+
+  WHAT THIS IS
+    A single web page that shows which handset buttons are pressed and which
+    way the thumbstick is pushed, live. It reads the handset's serial output
+    over USB using the browser's Web Serial API (Chrome or Edge only).
+
+  HOW TO USE
+    1. Flash the handset firmware and plug the board into the "UART" USB port.
+    2. Close any serial monitor (`pio device monitor`). Only one program can
+       use a COM port at a time.
+    3. Double-click this file to open it in Chrome or Edge.
+    4. Click "Connect" and pick the board's COM port.
+
+  HOW IT WORKS
+    The firmware prints text lines (see firmware/handset/src/hs_telemetry.c).
+    This page reads those lines one at a time and updates the picture.
+    It understands BOTH telemetry formats, so it works no matter which one is
+    selected in menuconfig:
+
+      Readable format (default)   ->  "Index L pressed"
+                                      "Index L released"
+                                      "Stick Up-Right"
+                                      "Stick centered"
+
+      CSV format                  ->  "$IN,seq,time,buttons_hex,raw_x,raw_y,x,y,dir"
+                                      e.g. "$IN,51234,51234,0022,2051,3990,0,32767,N"
+
+    Any other line (boot messages, "$ST" health lines, etc.) is ignored.
+
+  WHERE THE NAMES AND NUMBERS COME FROM
+    - Button bit positions: components/unify_protocol/include/unify/handset_buttons.h
+    - Button names in readable mode: k_button_names[] in hs_telemetry.c
+    If either of those files changes, update the BUTTONS table below to match.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unify Handset - Input Viewer</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #1e1e24;
+    color: #ddd;
+    margin: 24px;
+  }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  h2 { font-size: 14px; margin: 0 0 8px; color: #999; font-weight: normal; }
+
+  /* Top bar: Connect button and status text */
+  #topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  #connect { font-size: 15px; padding: 6px 16px; cursor: pointer; }
+  #status { color: #aaa; }
+  #warning { color: #f0a040; margin-bottom: 16px; min-height: 1.2em; }
+
+  /* The main panel: each group of controls sits side by side */
+  #panel { display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start; }
+
+  /* A single button box. It is dark normally and turns green when pressed. */
+  .btn {
+    width: 90px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #33333d;
+    border: 2px solid #4a4a55;
+    border-radius: 8px;
+    font-size: 14px;
+    user-select: none;
+  }
+  .btn.on {                       /* "on" class = button is pressed */
+    background: #3ec46d;
+    border-color: #7ff0a5;
+    color: #111;
+    font-weight: bold;
+  }
+
+  /* Finger buttons: 2 columns (L, R) x 4 rows (Index, Middle, Ring, Pinky) */
+  #fingers { display: grid; grid-template-columns: repeat(2, 90px); gap: 8px; }
+
+  /* D-pad and stick both use a 3x3 grid. Empty cells are just blank. */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 60px); gap: 6px; }
+  .grid3 .btn { width: 60px; height: 60px; }
+  .blank { width: 60px; height: 60px; }
+
+  #stick-label { margin-top: 8px; text-align: center; color: #aaa; }
+  #system { display: flex; gap: 8px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>Unify Handset - Input Viewer</h1>
+
+<div id="topbar">
+  <button id="connect">Connect</button>
+  <span id="status">Not connected</span>
+</div>
+<div id="warning"></div>
+
+<div id="panel">
+
+  <!-- Finger buttons on the rear spine -->
+  <div>
+    <h2>Fingers</h2>
+    <div id="fingers">
+      <div class="btn" id="INDEX_L">Index L</div>   <div class="btn" id="INDEX_R">Index R</div>
+      <div class="btn" id="MIDDLE_L">Middle L</div> <div class="btn" id="MIDDLE_R">Middle R</div>
+      <div class="btn" id="RING_L">Ring L</div>     <div class="btn" id="RING_R">Ring R</div>
+      <div class="btn" id="PINKY_L">Pinky L</div>   <div class="btn" id="PINKY_R">Pinky R</div>
+    </div>
+  </div>
+
+  <!-- D-pad in a plus shape -->
+  <div>
+    <h2>D-Pad</h2>
+    <div class="grid3">
+      <div class="blank"></div> <div class="btn" id="DPAD_UP">Up</div>     <div class="blank"></div>
+      <div class="btn" id="DPAD_LEFT">Left</div> <div class="blank"></div> <div class="btn" id="DPAD_RIGHT">Right</div>
+      <div class="blank"></div> <div class="btn" id="DPAD_DOWN">Down</div> <div class="blank"></div>
+    </div>
+  </div>
+
+  <!-- Thumbstick: one cell per direction, center cell = stick at rest -->
+  <div>
+    <h2>Stick</h2>
+    <div style="display: flex; gap: 12px; align-items: flex-start;">
+      <div>
+        <div class="grid3">
+          <div class="btn" id="DIR_NW">NW</div> <div class="btn" id="DIR_N">N</div>      <div class="btn" id="DIR_NE">NE</div>
+          <div class="btn" id="DIR_W">W</div>  <div class="btn" id="DIR_CENTER">•</div> <div class="btn" id="DIR_E">E</div>
+          <div class="btn" id="DIR_SW">SW</div> <div class="btn" id="DIR_S">S</div>      <div class="btn" id="DIR_SE">SE</div>
+        </div>
+        <div id="stick-label">centered</div>
+      </div>
+      <div class="btn" id="STICK_CLICK">Stick Click</div>
+    </div>
+  </div>
+
+  <!-- Front system buttons -->
+  <div>
+    <h2>System</h2>
+    <div id="system">
+      <div class="btn" id="MENU">Menu</div>
+      <div class="btn" id="CLUTCH">Clutch</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// 1. Lookup tables
+// ---------------------------------------------------------------------------
+
+// Every button the handset has.
+//   id   = the id of its box in the HTML above
+//   bit  = its bit position in the CSV "buttons_hex" field (handset_buttons.h)
+//   name = how the firmware spells it in readable mode (hs_telemetry.c)
+const BUTTONS = [
+  { id: "STICK_CLICK", bit: 0,  name: "Stick Click" },
+  { id: "INDEX_R",     bit: 1,  name: "Index R" },
+  { id: "INDEX_L",     bit: 2,  name: "Index L" },
+  { id: "MIDDLE_R",    bit: 3,  name: "Middle R" },
+  { id: "MIDDLE_L",    bit: 4,  name: "Middle L" },
+  { id: "RING_R",      bit: 5,  name: "Ring R" },
+  { id: "RING_L",      bit: 6,  name: "Ring L" },
+  { id: "PINKY_R",     bit: 7,  name: "Pinky R" },
+  { id: "PINKY_L",     bit: 8,  name: "Pinky L" },
+  { id: "DPAD_UP",     bit: 9,  name: "D-Pad Up" },
+  { id: "DPAD_DOWN",   bit: 10, name: "D-Pad Down" },
+  { id: "DPAD_LEFT",   bit: 11, name: "D-Pad Left" },
+  { id: "DPAD_RIGHT",  bit: 12, name: "D-Pad Right" },
+  { id: "MENU",        bit: 13, name: "Menu" },
+  { id: "CLUTCH",      bit: 14, name: "Clutch" },
+];
+
+// Stick directions. The firmware uses compass letters in CSV mode ("NE") and
+// words in readable mode ("Up-Right"). Both map to the same compass code here.
+// "-" (CSV) and "centered" (readable) both mean the stick is at rest.
+const STICK_WORDS = {
+  "Up": "N", "Up-Right": "NE", "Right": "E", "Down-Right": "SE",
+  "Down": "S", "Down-Left": "SW", "Left": "W", "Up-Left": "NW",
+  "centered": "CENTER",
+};
+const COMPASS_CODES = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+
+// ---------------------------------------------------------------------------
+// 2. Drawing helpers: turn boxes on and off
+// ---------------------------------------------------------------------------
+
+// Light up (pressed = true) or darken (pressed = false) one button box.
+function setButton(id, pressed) {
+  document.getElementById(id).classList.toggle("on", pressed);
+}
+
+// Light up exactly one cell of the stick grid. code is "N", "NE", ... or "CENTER".
+function setStick(code) {
+  for (const c of [...COMPASS_CODES, "CENTER"]) {
+    document.getElementById("DIR_" + c).classList.toggle("on", c === code);
+  }
+  document.getElementById("stick-label").textContent =
+    code === "CENTER" ? "centered" : code;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Line parser: called once for every complete line from the handset
+// ---------------------------------------------------------------------------
+
+function handleLine(line) {
+  line = line.trim();
+
+  // --- CSV format: "$IN,seq,time,buttons_hex,raw_x,raw_y,x,y,dir" ---
+  // This line holds the FULL state, so we redraw everything from it.
+  if (line.startsWith("$IN,")) {
+    const parts = line.split(",");
+    if (parts.length < 9) return;                  // incomplete line, skip it
+    const mask = parseInt(parts[3], 16);           // e.g. "0022" -> 34
+    for (const b of BUTTONS) {
+      // A button is pressed if its bit is 1 in the mask.
+      setButton(b.id, (mask & (1 << b.bit)) !== 0);
+    }
+    const dir = parts[8];                          // "N", "SW", or "-"
+    setStick(COMPASS_CODES.includes(dir) ? dir : "CENTER");
+    return;
+  }
+
+  // --- Readable format: "<Button name> pressed" / "<Button name> released" ---
+  // Checked BEFORE the stick lines, because "Stick Click pressed" also
+  // starts with "Stick ".
+  for (const b of BUTTONS) {
+    if (line === b.name + " pressed")  { setButton(b.id, true);  return; }
+    if (line === b.name + " released") { setButton(b.id, false); return; }
+  }
+
+  // --- Readable format: "Stick Up-Right" / "Stick centered" ---
+  if (line.startsWith("Stick ")) {
+    const word = line.slice("Stick ".length);
+    if (word in STICK_WORDS) setStick(STICK_WORDS[word]);
+    return;
+  }
+
+  // --- Health warning from the firmware: show it so it isn't missed ---
+  if (line.startsWith("WARNING:")) {
+    document.getElementById("warning").textContent = line;
+  }
+
+  // Anything else (boot log, $ST lines, ...) is ignored.
+}
+
+// ---------------------------------------------------------------------------
+// 4. Serial connection
+// ---------------------------------------------------------------------------
+
+const connectBtn = document.getElementById("connect");
+const statusText = document.getElementById("status");
+
+async function connect() {
+  // Ask the user to pick a COM port. The browser shows its own dialog.
+  const port = await navigator.serial.requestPort();
+  await port.open({ baudRate: 115200 });           // same as monitor_speed
+
+  // The dev board wires the USB chip's DTR/RTS lines to the ESP32's reset
+  // and boot pins. Setting both to false lets the ESP32 run normally
+  // instead of resetting or entering download mode.
+  await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+
+  statusText.textContent = "Connected";
+  connectBtn.disabled = true;
+
+  // Convert the incoming bytes to text.
+  const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+
+  // Serial data arrives in random-sized chunks, not whole lines. We keep
+  // unfinished text in `buffer` until its newline arrives.
+  let buffer = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      const lines = buffer.split("\n");
+      buffer = lines.pop();                        // last piece may be incomplete
+      for (const line of lines) handleLine(line);
+    }
+  } catch (err) {
+    // Reading fails when the USB cable is unplugged. That's fine; fall through.
+  }
+
+  // Connection ended: clean up so the user can connect again.
+  reader.releaseLock();
+  await port.close().catch(() => {});
+  statusText.textContent = "Disconnected";
+  connectBtn.disabled = false;
+}
+
+connectBtn.addEventListener("click", () => {
+  connect().catch((err) => {
+    // Most common causes: user cancelled the dialog, or another program
+    // (like the serial monitor) already has the port open.
+    statusText.textContent = "Could not connect: " + err.message;
+    connectBtn.disabled = false;
+  });
+});
+
+// Web Serial only exists in Chrome and Edge.
+if (!("serial" in navigator)) {
+  statusText.textContent = "This browser doesn't support Web Serial. Use Chrome or Edge.";
+  connectBtn.disabled = true;
+}
+
+setStick("CENTER");
+</script>
+</body>
+</html>

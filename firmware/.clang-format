@@ -1,0 +1,57 @@
+# Unify Controller firmware formatting rules.
+# Human-readable version and reasoning: docs/STYLE_GUIDE.md
+#
+# Base: BARR-C:2018 (Barr Group Embedded C Coding Standard) layout rules,
+# with the deviations listed in the style guide.
+#
+# Format one file:   clang-format -i path/to/file.c
+# Needs clang-format 21 or newer (the VS Code C/C++ extension bundles one).
+# VS Code:           C/C++ extension uses this file automatically
+#                    (Shift+Alt+F, or enable "Format On Save").
+---
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Indentation: 4 spaces, never tabs (BARR-C: white space)
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+IndentCaseLabels: true
+
+# Line length (BARR-C says 80; we allow 100, see style guide deviation D1)
+ColumnLimit: 100
+
+# Allman braces: every { goes on its own line (BARR-C: braces)
+BreakBeforeBraces: Allman
+# Don't indent a whole header inside its C++ guard (extern "C" { ... }).
+IndentExternBlock: NoIndent
+
+# Always use braces and never squeeze a block onto one line (BARR-C: braces)
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortCaseLabelsOnASingleLine: true   # allows small lookup-style switches
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
+
+# Spacing
+PointerAlignment: Right                  # int *p, not int* p
+SpaceBeforeParens: ControlStatements     # if (x), but foo(x)
+SpaceAfterCStyleCast: false
+
+# Alignment that makes tables easy to read
+AlignConsecutiveMacros: Consecutive
+AlignTrailingComments: true
+AlignAfterOpenBracket: Align
+BinPackArguments: false                 # too long for one line? one item per line
+
+# Leave these alone so hand-written structure survives
+SortIncludes:
+  Enabled: false
+ReflowComments: Never
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+...

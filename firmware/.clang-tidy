@@ -1,0 +1,63 @@
+# Unify Controller static-analysis rules (clang-tidy).
+# Human-readable version and reasoning: docs/STYLE_GUIDE.md, section 9.
+#
+# clang-tidy reads code like a compiler and warns about likely bugs and
+# risky patterns. It complements clang-format (layout) and the compiler's
+# own -Wall -Wextra warnings.
+#
+# VS Code: the C/C++ extension picks this file up automatically
+#          (Command Palette -> "C/C++: Run Code Analysis on Active File").
+#
+# Check groups we use:
+#   bugprone-*          likely bugs (wrong sizeof, swapped args, ...)
+#   cert-*              a few CERT C/C++ secure-coding rules
+#   cppcoreguidelines-* C++ Core Guidelines (mostly applies to C++ files)
+#   misc-*, performance-*, readability-*  selected cleanups
+#
+# Lines starting with "-" turn a check OFF. Each one says why.
+---
+Checks: >
+  -*,
+  bugprone-*,
+  cert-*,
+  cppcoreguidelines-*,
+  misc-*,
+  performance-*,
+  readability-braces-around-statements,
+  readability-else-after-return,
+  readability-misleading-indentation,
+  readability-redundant-*,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-using,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-signed-bitwise,
+  -cert-int09-c,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-macro-to-enum,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-macro-usage,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
+  -cppcoreguidelines-pro-type-vararg,
+  -misc-include-cleaner,
+  -misc-no-recursion,
+  -readability-implicit-bool-conversion
+# Why each check is turned off:
+#   easily-swappable-parameters  flags every f(int x, int y); too noisy
+#   signed-bitwise               flags `1u << 0` and enum bit flags (enums are int in C)
+#   cert-int09-c                 flags our `..., UNIFY_BTN_COUNT }` enum pattern
+#   avoid-magic-numbers          our own rule (style guide) is enforced in review instead
+#   avoid-non-const-global-...   file-static task state (s_ variables) is normal in FreeRTOS code
+#   macro-usage, macro-to-enum   C needs #define for constants; ESP-IDF APIs are macros
+#   pro-bounds-*                 array indexing with loop counters is normal in drivers
+#   pro-type-vararg              printf / ESP_LOG are variadic and allowed
+#   include-cleaner              does not understand ESP-IDF's include layout
+#   no-recursion                 we have none; check is noisy on ESP-IDF headers
+#   implicit-bool-conversion     `if (mask & bit)` is idiomatic C
+
+WarningsAsErrors: ""
+# Only report problems in our own code, not in ESP-IDF or FreeRTOS headers.
+HeaderFilterRegex: "(components|handset|dongle|headband)[/\\\\].*"
+ExcludeHeaderFilterRegex: ".*[/\\\\]\\.pio[/\\\\].*"
+...

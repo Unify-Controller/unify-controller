@@ -1,0 +1,32 @@
+{
+  // Open this file in VS Code (File > Open Workspace from File...) so PlatformIO
+  // detects every device project in the repo. Add dongle/headband here once
+  // they have a platformio.ini (see docs/CONTRIBUTING.md section 4).
+  "folders": [
+    { "name": "repo root", "path": "." },
+    { "name": "handset", "path": "firmware/handset" },
+  ],
+  "settings": {
+    "files.eol": "\n",
+    "C_Cpp.default.cStandard": "c11",
+    "liveServer.settings.multiRootWorkspaceName": "repo root",
+
+    // Style guide: format C/C++ with firmware/.clang-format on every save.
+    "C_Cpp.clang_format_style": "file",
+    "[c]": {
+      "editor.formatOnSave": true,
+      "editor.defaultFormatter": "ms-vscode.cpptools",
+    },
+    "[cpp]": {
+      "editor.formatOnSave": true,
+      "editor.defaultFormatter": "ms-vscode.cpptools",
+    },
+  },
+  "extensions": {
+    "recommendations": [
+      "platformio.platformio-ide",
+      "ms-vscode.cpptools",
+      "editorconfig.editorconfig",
+    ],
+  },
+}

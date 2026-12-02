@@ -1,0 +1,114 @@
+# Contributing
+
+How we work together in this repo. For how the code itself should look, see the [Code Style Guide](STYLE_GUIDE.md).
+
+## 1. Who owns what
+
+Everyone works in their own device folder. Shared code changes need review from the people it affects.
+
+| Folder | Owner | Prefix |
+|---|---|---|
+| `firmware/handset/` | Justin (Kirsten for the radio link) | `hs_` |
+| `firmware/dongle/` | Kirsten | `dg_` |
+| `firmware/headband/` | Huy, Isaac | `hb_` |
+| `firmware/components/unify_input/` | Justin | `unify_` |
+| `firmware/components/unify_protocol/` | **whole team**: approval from every affected device owner | `unify_` |
+| `docs/<device>/` | that device's owner | |
+
+## 2. Git workflow
+
+1. **Never commit to `main` directly.** Create a branch named `<name>/<topic>`, e.g. `justin/handset-usb-hid`.
+2. **One change per branch.** Open a pull request early, marked *draft* while you're still working.
+3. **Before requesting review,** go through the checklist in [Style Guide §11](STYLE_GUIDE.md#11-before-you-open-a-pull-request).
+4. **One approval to merge.** Changes to `unify_protocol` need approval from every device owner they affect, because they change what goes over the radio.
+
+**Commit messages:** `<area>: <what you did, imperative>`. For example:
+- `handset: add angular hysteresis to 8-way stick`
+- `dongle: parse handset packet v1`
+- `docs: record bring-up test 5 result`
+
+## 3. Adding a file to an existing device
+
+1. Create the pair `src/<prefix>_<name>.h` and `src/<prefix>_<name>.c`, e.g. `hs_haptics.h` / `hs_haptics.c`.
+2. Start each file from the templates below.
+3. Add the `.c` to `SRCS` in `src/CMakeLists.txt`.
+4. If it needs another ESP-IDF component (e.g. `esp_driver_ledc`), add that to `REQUIRES` in the same file.
+5. If the code is pure logic with no hardware access, put it in `firmware/components/` instead and add unit tests.
+
+**Header template** (`hs_example.h`):
+
+```c
+/**
+ * @file hs_example.h
+ * @brief One sentence: what this module does.
+ *
+ * Anything a caller must know: which task may call it, timing, units.
+ */
+#pragma once
+
+#include <stdint.h>
+
+#include "esp_err.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+/**
+ * @brief What the function does.
+ *
+ * @param rate_hz  What the parameter means, with its unit.
+ * @return ESP_OK on success, or which errors and why.
+ */
+esp_err_t hs_example_start(uint32_t rate_hz);
+
+#ifdef __cplusplus
+}
+#endif
+```
+
+**Source template** (`hs_example.c`):
+
+```c
+/**
+ * @file hs_example.c
+ * @brief Implementation of hs_example.h.
+ */
+#include "hs_example.h"
+
+#include "esp_log.h"
+
+static const char *TAG = "hs_example";
+
+/** Short description of this private helper. */
+static void helper(void)
+{
+}
+
+esp_err_t hs_example_start(uint32_t rate_hz)
+{
+    ESP_LOGI(TAG, "starting at %u Hz", (unsigned)rate_hz);
+    helper();
+    return ESP_OK;
+}
+```
+
+## 4. Adding a new device project
+
+The dongle and headband folders are placeholders until their owners start them. To set one up:
+
+1. Copy these files from `firmware/handset/` into the new folder: `platformio.ini`, `CMakeLists.txt`, `sdkconfig.defaults`, `src/CMakeLists.txt`, `src/main.c`.
+2. In each copied file, rename `handset` to the device name, and update the board in `platformio.ini` (the dongle and headband use a Seeed XIAO ESP32-S3).
+3. Create `src/board.h` for that device's pins.
+4. Add the folder to `unify.code-workspace` so PlatformIO detects it.
+5. Create `docs/<device>/` for its design notes and test results.
+
+## 5. Repo-wide tools
+
+| File | What it does |
+|---|---|
+| `firmware/.clang-format` | Code layout. Runs on save in VS Code. |
+| `firmware/.clang-tidy` | Static analysis: likely bugs and C++ Core Guidelines checks. |
+| `.editorconfig` | Line endings (LF), UTF-8, and indentation for non-C files. |
+| `unify.code-workspace` | Open this in VS Code. It lists every device project and turns on format-on-save. |

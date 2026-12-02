@@ -1,0 +1,30 @@
+# Unify handset - ESP-IDF configuration defaults.
+# Only settings that differ from ESP-IDF defaults belong here. The generated
+# sdkconfig.* files are build artifacts and are not committed.
+
+# --- Performance -----------------------------------------------------------
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+# 1 ms RTOS tick so timeouts and delays have millisecond resolution.
+CONFIG_FREERTOS_HZ=1000
+
+# --- Flash (ESP32-S3-WROOM-1U-N8R8) ----------------------------------------
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+
+# --- Robustness ------------------------------------------------------------
+# Stack-smashing protection and stack-overflow canaries.
+CONFIG_COMPILER_STACK_CHECK_MODE_NORM=y
+CONFIG_FREERTOS_CHECK_STACKOVERFLOW_CANARY=y
+# Task watchdog: the input task feeds it every cycle; panic if it stalls.
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=2
+# Keep the 1 kHz timer interrupt running while flash/NVS is being written.
+CONFIG_GPTIMER_ISR_HANDLER_IN_IRAM=y
+
+# --- Console ---------------------------------------------------------------
+# Console on UART0 (the DevKitC "UART" port). The native "USB" port is reserved
+# for the USB HID keyboard/mouse milestone.
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
