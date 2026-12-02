@@ -26,7 +26,7 @@ Key decisions:
 
 | Path | Contents | Owner |
 |---|---|---|
-| `firmware/components/unify_protocol` | Inter-device contract (button bits, packets) | Team: changes need review |
+| `firmware/components/unify_protocol` | What every device must agree on (button numbering, radio packets) | Team: tell affected owners before merging |
 | `firmware/components/unify_input` | Debounce, stick math | Justin |
 | `firmware/handset` | Handset firmware | Justin, Kirsten |
 | `firmware/dongle` | Receiver dongle firmware | Kirsten (placeholder) |

@@ -4,7 +4,7 @@ How we work together in this repo. For how the code itself should look, see the 
 
 ## 1. Who owns what
 
-Everyone works in their own device folder. Shared code changes need review from the people it affects.
+Everyone works in their own device folder. Before merging a change to shared code, give the people it affects a heads-up.
 
 | Folder | Owner | Prefix |
 |---|---|---|
@@ -12,15 +12,16 @@ Everyone works in their own device folder. Shared code changes need review from 
 | `firmware/dongle/` | Kirsten | `dg_` |
 | `firmware/headband/` | Huy, Isaac | `hb_` |
 | `firmware/components/unify_input/` | Justin | `unify_` |
-| `firmware/components/unify_protocol/` | **whole team**: approval from every affected device owner | `unify_` |
+| `firmware/components/unify_protocol/` | **whole team**: get an OK from every affected device owner first | `unify_` |
 | `docs/<device>/` | that device's owner | |
 
 ## 2. Git workflow
 
 1. **Never commit to `main` directly.** Create a branch named `<name>/<topic>`, e.g. `justin/handset-usb-hid`.
 2. **One change per branch.** Open a pull request early, marked *draft* while you're still working.
-3. **Before requesting review,** go through the checklist in [Style Guide section 11](STYLE_GUIDE.md#11-before-you-open-a-pull-request).
-4. **One approval to merge.** Changes to `unify_protocol` need approval from every device owner they affect, because they change what goes over the radio.
+3. **Before merging,** go through the checklist in [Style Guide section 11](STYLE_GUIDE.md#11-before-you-open-a-pull-request).
+4. **Merge it yourself once CI is green.** No approval is required, so nobody gets blocked waiting. Reviews are still welcome: if you want a second pair of eyes, add a teammate as a reviewer.
+5. **Exception: shared protocol changes.** Before merging a change to `firmware/components/unify_protocol/`, get an OK from every device owner it affects (a comment on the pull request is enough). That code defines what goes over the radio, so a surprise change can break someone else's device.
 
 **Commit messages:** `<area>: <what you did, imperative>`. For example:
 - `handset: add angular hysteresis to 8-way stick`

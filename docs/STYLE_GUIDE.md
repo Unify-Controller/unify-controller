@@ -71,7 +71,7 @@ static void print_health(const hs_input_stats_t *st)
 
 | Prefix | Where | Owner |
 |---|---|---|
-| `unify_` | `firmware/components/`: shared, hardware-independent | team (changes need review) |
+| `unify_` | `firmware/components/`: shared, hardware-independent | team (tell affected owners before merging) |
 | `hs_` | `firmware/handset/` | handset |
 | `dg_` | `firmware/dongle/` | dongle |
 | `hb_` | `firmware/headband/` | headband |
@@ -210,7 +210,7 @@ Real teams adopt a standard and document where they differ. Ours:
 - [ ] `pio run` builds with **no warnings** (warnings are errors in our components anyway).
 - [ ] `pio test -e native` passes, if you touched `firmware/components/`.
 
-CI runs these checks again on your pull request ([CONTRIBUTING section 5](CONTRIBUTING.md#5-automatic-checks-ci)). The rest of this list is for you and your reviewer:
+CI runs these checks again on your pull request ([CONTRIBUTING section 5](CONTRIBUTING.md#5-automatic-checks-ci)). The rest of this list is for you (and a reviewer, if you asked for one):
 - [ ] Every new function has a comment (section 6).
 - [ ] No magic numbers, commented-out code, or stray debug `printf`.
 - [ ] The docs for your subsystem match the code, including test results.
