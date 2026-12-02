@@ -104,11 +104,38 @@ The dongle and headband folders are placeholders until their owners start them. 
 4. Add the folder to `unify.code-workspace` so PlatformIO detects it.
 5. Create `docs/<device>/` for its design notes and test results.
 
-## 5. Repo-wide tools
+## 5. Automatic checks (CI)
+
+Every pull request and every push to `main` triggers **continuous integration (CI)**: GitHub runs a set of checks on its own computers. The results show at the bottom of your pull request as green ✓ or red ✗. A pull request can't be merged until they're all green.
+
+| Check | What it catches | Run it yourself (from the repo root) |
+|---|---|---|
+| **Unit tests** | Logic bugs in the shared code | `cd firmware/handset` then `pio test -e native` |
+| **Formatting** | Code not laid out per the style guide | `python tools/checks.py format` |
+| **clang-tidy** | Likely bugs: uninitialized variables, missing braces, ... | `python tools/checks.py tidy` (run the unit tests once first) |
+| **Build \<device\>** | Firmware that doesn't compile, or has warnings | `cd firmware/<device>` then `pio run` |
+
+Run `python tools/checks.py all` before you push to catch problems early. It runs the same checks with the same tool versions as CI.
+
+**When a check fails:**
+1. On your pull request, click **Details** next to the red ✗. This opens the log.
+2. Scroll to the red step. The error names the file and line.
+3. Fix it, commit, and push again. CI reruns automatically.
+
+**The two most common failures:**
+- *"Some files are not formatted"*: run `python tools/checks.py format --fix`, then commit.
+- *clang-tidy error*: the message ends with the rule name in brackets, e.g. `[cppcoreguidelines-init-variables]`. Searching that name explains it, and [`firmware/.clang-tidy`](../firmware/.clang-tidy) lists which rules we use.
+
+**Adding a new device to CI:** add its folder name to the `device:` list in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+
+## 6. Repo-wide tools
 
 | File | What it does |
 |---|---|
+| `.github/workflows/ci.yml` | The CI checks above. |
+| `tools/checks.py` | Runs the formatting and clang-tidy checks locally, exactly like CI. |
 | `firmware/.clang-format` | Code layout. Runs on save in VS Code. |
 | `firmware/.clang-tidy` | Static analysis: likely bugs and C++ Core Guidelines checks. |
 | `.editorconfig` | Line endings (LF), UTF-8, and indentation for non-C files. |
+| `.gitattributes` | Makes git store every text file with LF line endings, on every OS. |
 | `unify.code-workspace` | Open this in VS Code. It lists every device project and turns on format-on-save. |

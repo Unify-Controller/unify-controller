@@ -9,6 +9,7 @@ Plain-English meanings of the technical words used in this repo. If you use a te
 | **Attenuation (ADC)** | An ADC setting that chooses its input voltage range. At the 12 dB setting we use, the ESP32-S3 measures about 0–3.1 V. |
 | **Bit / bitmask** | A number where each binary digit (bit) means one yes/no thing. We store all 15 buttons in one 16-bit number: bit 0 is the stick click, bit 1 is Index R, and so on. A 1 means pressed. |
 | **Calibration (stick)** | Measuring where the joystick sits when nobody touches it, so that position can count as "centered." The handset does this at power-on. |
+| **CI** (continuous integration) | GitHub automatically building and testing the code on every pull request, so problems are caught before they reach `main`. See [CONTRIBUTING section 5](CONTRIBUTING.md#5-automatic-checks-ci). |
 | **Core** | The ESP32-S3 has two processors (cores 0 and 1) that run at the same time. The radio uses core 0, so time-critical input code runs on core 1. |
 | **Critical section** | A few lines of code that only one task can run at a time. We use one so no task ever reads the input data while another task is halfway through updating it. |
 | **CSV** | "Comma-separated values": a line of numbers separated by commas, easy for a script or spreadsheet to read. One of the handset's two output formats. |
