@@ -1,6 +1,6 @@
 # Unify Controller
 
-[![CI](https://github.com/justingrino/senior-design/actions/workflows/ci.yml/badge.svg)](https://github.com/justingrino/senior-design/actions/workflows/ci.yml)
+[![CI](https://github.com/justingrino/unify-controller/actions/workflows/ci.yml/badge.svg)](https://github.com/justingrino/unify-controller/actions/workflows/ci.yml)
 
 A head-tracking headband and a one-hand controller that let a player use one hand and head movement in PC games. Senior Design, University of California, Irvine. Advisor: Prof. Rainer Doemer.
 
@@ -26,7 +26,7 @@ Key decisions:
 
 | Path | Contents | Owner |
 |---|---|---|
-| `firmware/components/unify_protocol` | Inter-device contract (button bits, packets) | Team: changes need review |
+| `firmware/components/unify_protocol` | What every device must agree on (button numbering, radio packets) | Team: tell affected owners before merging |
 | `firmware/components/unify_input` | Debounce, stick math | Justin |
 | `firmware/handset` | Handset firmware | Justin, Kirsten |
 | `firmware/dongle` | Receiver dongle firmware | Kirsten (placeholder) |
@@ -37,7 +37,7 @@ Key decisions:
 ## Getting started
 
 1. Install [VS Code](https://code.visualstudio.com/) and the **PlatformIO IDE** extension. The first build downloads ~1 GB of toolchain.
-2. Clone the repo **into a path with no spaces** (e.g. `C:\dev\senior-design`). ESP-IDF's build fails on paths containing spaces. Then open `unify.code-workspace` (File → Open Workspace from File).
+2. Clone the repo **into a path with no spaces** (e.g. `C:\dev\unify-controller`). ESP-IDF's build fails on paths containing spaces. Then open `unify.code-workspace` (File → Open Workspace from File).
 3. Build, flash and monitor a device from its folder, e.g. the handset:
 
 ```powershell

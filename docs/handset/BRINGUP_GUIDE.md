@@ -205,7 +205,7 @@ Commit the `board.h` changes and results together, e.g. `handset: set stick trav
 |---|---|---|
 | No COM port appears | Power-only cable, or plugged into the **USB** port | Swap cable; use the **UART** port |
 | Upload fails "Failed to connect" | Board not in download mode | Hold **BOOT**, tap **RST**, release BOOT, retry upload |
-| Build error "whitespace character in project paths" | ESP-IDF can't handle spaces in folder paths | Keep the repo in a path with no spaces, e.g. `C:\dev\senior-design` |
+| Build error "whitespace character in project paths" | ESP-IDF can't handle spaces in folder paths | Keep the repo in a path with no spaces, e.g. `C:\dev\unify-controller` |
 | `stick_cal=0` with stick wired | Stick touched during boot, or VCC/GND not connected | Reboot without touching; check VCC is on **3V3** |
 | Stick reads ~0 or ~4095 constantly | Xout/Yout wire on the wrong pin, or VCC missing | Check against the table in step 3 |
 | Button always reads pressed | Wired across the same internal pair, or the leg is on GND twice | Use **diagonal** legs |
