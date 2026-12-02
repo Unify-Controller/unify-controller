@@ -2,10 +2,11 @@
  * @file hs_stick.h
  * @brief Handset thumbstick driver: ADC1 one-shot sampling with oversampling.
  *
- * Returns raw 12-bit counts. The stick is a ratiometric potentiometer across
- * the 3.3 V rail, so raw counts are used directly with a per-axis
- * center/span calibration; converting to millivolts would add work without
- * improving accuracy for this sensor.
+ * Returns raw 12-bit ADC counts (0-4095), not millivolts. Each stick axis is
+ * a potentiometer powered from the same 3.3 V supply the ADC measures
+ * against ("ratiometric"), so the raw count already means "fraction of
+ * full travel". Converting to millivolts would add work without making
+ * the reading more accurate.
  */
 #pragma once
 

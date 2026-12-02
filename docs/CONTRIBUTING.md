@@ -1,6 +1,6 @@
 # Contributing
 
-How we work together in this repo. For how the code itself should look, see the [Code Style Guide](STYLE_GUIDE.md).
+How we work together in this repo. For how the code itself should look, see the [Code Style Guide](STYLE_GUIDE.md). For technical terms, see the [Glossary](GLOSSARY.md).
 
 ## 1. Who owns what
 
@@ -19,7 +19,7 @@ Everyone works in their own device folder. Shared code changes need review from 
 
 1. **Never commit to `main` directly.** Create a branch named `<name>/<topic>`, e.g. `justin/handset-usb-hid`.
 2. **One change per branch.** Open a pull request early, marked *draft* while you're still working.
-3. **Before requesting review,** go through the checklist in [Style Guide §11](STYLE_GUIDE.md#11-before-you-open-a-pull-request).
+3. **Before requesting review,** go through the checklist in [Style Guide section 11](STYLE_GUIDE.md#11-before-you-open-a-pull-request).
 4. **One approval to merge.** Changes to `unify_protocol` need approval from every device owner they affect, because they change what goes over the radio.
 
 **Commit messages:** `<area>: <what you did, imperative>`. For example:

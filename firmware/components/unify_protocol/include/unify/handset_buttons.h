@@ -1,14 +1,15 @@
 /**
  * @file handset_buttons.h
- * @brief Canonical bit positions for every digital input on the handset.
+ * @brief The official bit number of every button on the handset.
  *
- * This header is part of the inter-device contract: the handset packs its
- * debounced inputs into a bitmask using these positions, and the dongle
- * decodes the same bitmask. Names describe the *physical* control, never a
- * game action. Game actions are assigned by the dongle's profiles.
+ * Every device must agree on this numbering: the handset packs its button
+ * states into one number using these bits, and the dongle reads them back
+ * the same way. Names describe the *physical* button, never a game action;
+ * the dongle's per-game profiles decide what each button does.
  *
- * @warning Changing an existing bit position breaks wire compatibility.
- *          Append new inputs at the end and bump the protocol version.
+ * @warning Never renumber an existing button. A dongle built with the old
+ *          numbering would read the wrong buttons. Add new buttons at the
+ *          end and increase the protocol version number.
  */
 #pragma once
 

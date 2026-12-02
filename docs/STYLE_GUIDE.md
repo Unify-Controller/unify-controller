@@ -5,9 +5,11 @@
 | Language | Base standard | Enforced by |
 |---|---|---|
 | C (C11) | [BARR-C:2018](https://barrgroup.com/embedded-systems/books/embedded-c-coding-standard): Barr Group *Embedded C Coding Standard* | `firmware/.clang-format`, `firmware/.clang-tidy`, `-Wall -Wextra -Werror` |
-| C++ | [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines), embedded subset ([§9](#9-c)) | same tools |
+| C++ | [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines), embedded subset ([section 9](#9-c)) | same tools |
 
-Where we differ from BARR-C is listed in [§10](#10-deviations-from-barr-c).
+Where we differ from BARR-C is listed in [section 10](#10-deviations-from-barr-c).
+
+New to a term? See the [Glossary](GLOSSARY.md).
 
 The goal is code that a teammate (or a design-review judge) can read once and understand. If a rule gets in the way of that, bring it to the team and change this guide. Don't quietly ignore it.
 
@@ -18,7 +20,7 @@ The goal is code that a teammate (or a design-review judge) can read once and un
 | Option | Verdict |
 |---|---|
 | **BARR-C:2018** ✅ | Written for embedded C. Free. Allman braces, 4-space indent. Its rules exist to *prevent bugs*, not just to look consistent. Designed to work alongside MISRA C. Widely recognized in industry. |
-| **C++ Core Guidelines** ✅ | The most widely cited modern C++ guideline set (Stroustrup and Sutter). Free, and checkable with clang-tidy. Too big to adopt whole, so §9 lists the parts we use. |
+| **C++ Core Guidelines** ✅ | The most widely cited modern C++ guideline set (Stroustrup and Sutter). Free, and checkable with clang-tidy. Too big to adopt whole, so section 9 lists the parts we use. |
 | Linux kernel style | K&R braces, 8-wide tabs. Built for the kernel, not microcontrollers. |
 | ESP-IDF's own style | Espressif's in-house style; not documented as a general standard. |
 | MISRA C:2012 / MISRA C++:2023 | Safety rule sets for automotive and medical work. Paid and very strict, which is overkill here. We borrow their spirit through BARR-C and clang-tidy. |
@@ -117,7 +119,7 @@ static void print_health(const hs_input_stats_t *st)
 
 - **Every file** starts with a `@file` / `@brief` block saying what it's for. Headers also say anything a caller must know about thread safety or timing.
 - **Every function** has a comment:
-  - **Public functions:** in the `.h` file, Doxygen style. Use `@brief`, plus `@param` / `@return` when they aren't obvious.
+  - **Public functions:** in the `.h` file, in Doxygen style (a standard comment format, `/** ... */` with tags like `@brief`, that tools can turn into reference pages). Use `@brief`, plus `@param` / `@return` when they aren't obvious.
   - **`static` functions:** a short `/** ... */` above the definition in the `.c` file.
   - **Unit tests:** the name *is* the description: `test_<module>_<expected behavior>`.
 - **Inside functions, explain *why*, not *what*.**
@@ -164,7 +166,7 @@ These matter more than any formatting rule.
 
 ## 9. C++
 
-Use C++ where it clearly helps, for example the dongle's per-game profile classes. Plain C is fine everywhere else. Everything in §2–§8 still applies. On top of that we follow the C++ Core Guidelines, limited to this embedded subset:
+Use C++ where it clearly helps, for example the dongle's per-game profile classes. Plain C is fine everywhere else. Everything in sections 2–8 still applies. On top of that we follow the C++ Core Guidelines, limited to this embedded subset:
 
 **Use:**
 - `constexpr` instead of `#define` for constants (type-checked).
@@ -172,13 +174,13 @@ Use C++ where it clearly helps, for example the dongle's per-game profile classe
 - `std::array` instead of C arrays (knows its own size).
 - References (`const T &`) for parameters that can never be null.
 - `static_assert` for anything that can be checked at compile time.
-- RAII for resources. For example, a small lock guard class that takes a lock in its constructor and releases it in its destructor, so an early `return` can't leave it locked.
+- RAII ("resource acquisition is initialization": an object grabs a resource when it's created and releases it automatically when it goes out of scope). For example, a small lock guard class that takes a lock in its constructor and releases it in its destructor, so an early `return` can't leave it locked.
 - `override` on every overridden virtual function.
 - `nullptr`, never `NULL` or `0`, for pointers.
 
 **Avoid:**
-- **Exceptions and RTTI** (`throw`, `dynamic_cast`, `typeid`). ESP-IDF disables both by default; keep it that way. They add code size and make timing unpredictable.
-- **Heap allocation after startup:** `new`, a `std::vector` that grows, `std::string`, `std::function` with large captures. Same reason as §7.4.
+- **Exceptions and RTTI** (run-time type information: `throw`, `dynamic_cast`, `typeid`). ESP-IDF disables both by default; keep it that way. They add code size and make timing unpredictable.
+- **Heap allocation after startup:** `new`, a `std::vector` that grows, `std::string`, `std::function` with large captures. Same reason as section 7.4.
 - **`<iostream>`.** It adds hundreds of KB. Use `printf` / `ESP_LOG*`.
 - Deep inheritance trees and heavy template tricks. If a teammate can't follow it, it's too clever.
 
@@ -198,7 +200,7 @@ Real teams adopt a standard and document where they differ. Ours:
 |---|---|---|---|
 | D1 | Lines ≤ 80 characters | ≤ 100 | ESP-IDF names are long; at 80, calls wrap into hard-to-read fragments. |
 | D2 | Prefix pointers `p_`, booleans `b_`, globals `g_`, handles `h_` | Not used | These clash with ESP-IDF naming, and the editor already shows types. We keep the prefixes that matter: `s_` (file-private state) and `k_` (constant tables). |
-| D3 | Prefer functions over function-like macros | ESP-IDF's `ESP_RETURN_ON_ERROR` / `ESP_ERROR_CHECK` are allowed | They are the standard ESP-IDF idiom, and §5 explains them. |
+| D3 | Prefer functions over function-like macros | ESP-IDF's `ESP_RETURN_ON_ERROR` / `ESP_ERROR_CHECK` are allowed | They are the standard ESP-IDF way to handle errors, and section 5 explains them. |
 
 ---
 
@@ -208,7 +210,7 @@ Real teams adopt a standard and document where they differ. Ours:
 - [ ] `pio run` builds with **no warnings** (warnings are errors in our components anyway).
 - [ ] `pio test -e native` passes, if you touched `firmware/components/`.
 - [ ] clang-tidy shows no new warnings in files you changed.
-- [ ] Every new function has a comment (§6).
+- [ ] Every new function has a comment (section 6).
 - [ ] No magic numbers, commented-out code, or stray debug `printf`.
 - [ ] The docs for your subsystem match the code, including test results.
 - [ ] You can explain every line to a reviewer.

@@ -31,7 +31,7 @@ static const char *TAG = "hs_input_task";
 #define TICK_TIMEOUT_MS 10
 #define CENTER_ATTEMPTS 5
 
-/* ---- State shared between the input task and consumers ------------------- */
+/* ---- State shared between the input task and other tasks ----------------- */
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 static hs_input_state_t s_latest;
 static hs_input_stats_t s_stats;

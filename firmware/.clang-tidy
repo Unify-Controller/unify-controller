@@ -1,5 +1,5 @@
 # Unify Controller static-analysis rules (clang-tidy).
-# Human-readable version and reasoning: docs/STYLE_GUIDE.md, section 9.
+# Human-readable version and reasoning: docs/STYLE_GUIDE.md, the C++ section.
 #
 # clang-tidy reads code like a compiler and warns about likely bugs and
 # risky patterns. It complements clang-format (layout) and the compiler's

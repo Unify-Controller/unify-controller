@@ -3,11 +3,13 @@
  * @brief Pin map and electrical constants for the handset prototype on an
  *        ESP32-S3-DevKitC-1U-N8R8.
  *
- * Source: handset technical specification, section 4.2. Rules followed:
+ * Pin choices come from the handset specification (section 4.2). Rules:
  *  - Thumbstick on ADC1 only: ADC2 is shared with the Wi-Fi/ESP-NOW radio.
- *  - Strapping pins GPIO0, GPIO45, GPIO46 unused, so a held button can never
- *    change the boot mode. (GPIO3 is a strapping pin only for JTAG source
- *    selection when the related eFuses are burned; they are not on this board.)
+ *  - Strapping pins GPIO0, GPIO45, GPIO46 unused. The chip reads them at
+ *    power-on to choose how to boot, so a held button could stop it starting.
+ *    (GPIO3 is also a strapping pin, but only if one-time factory settings
+ *    called eFuses have been burned to change the debug interface. They
+ *    aren't on this board, so GPIO3 is safe for the stick click.)
  *  - GPIO19/20 (native USB D-/D+) and GPIO43/44 (UART0 console) are unused.
  *  - GPIO35-37 are used by the module's octal PSRAM and are unused.
  *
@@ -26,7 +28,8 @@
 #define BOARD_STICK_ADC_UNIT  ADC_UNIT_1
 #define BOARD_STICK_X_CHANNEL ADC_CHANNEL_0 /**< GPIO1 */
 #define BOARD_STICK_Y_CHANNEL ADC_CHANNEL_1 /**< GPIO2 */
-/** 12 dB attenuation: ~0-3.1 V measurable range; readings saturate above. */
+/** 12 dB attenuation sets the ADC's input range to ~0-3.1 V. Anything higher
+ *  reads as the maximum (4095). */
 #define BOARD_STICK_ADC_ATTEN ADC_ATTEN_DB_12
 
 /** Invert flags so that normalized +X = right and +Y = forward.
@@ -36,7 +39,7 @@
 
 /** Default travel limits in raw counts (12-bit). Slightly inside the rails so
  *  full scale is reachable even though the pots never quite touch 0 V / 3.3 V
- *  and the ADC saturates near 3.1 V. Replace with measured values later. */
+ *  and the ADC tops out near 3.1 V. Replace with measured values later. */
 #define BOARD_STICK_RAW_MIN 60u
 #define BOARD_STICK_RAW_MAX 4035u
 /** Fallback rest position if boot calibration fails (mid-scale). */

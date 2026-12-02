@@ -29,10 +29,11 @@ extern "C"
 /** Largest supported window (samples that must agree). */
 #define UNIFY_DEBOUNCE_MAX_WINDOW 8u
 
-/** Debouncer state. Treat as opaque; initialize with unify_debounce_init(). */
+/** Debouncer state. Don't change the fields directly; set it up with
+ *  unify_debounce_init() and use the functions below. */
 typedef struct
 {
-    uint8_t history[UNIFY_DEBOUNCE_MAX_INPUTS]; /**< Per-input sample history, LSB = newest. */
+    uint8_t history[UNIFY_DEBOUNCE_MAX_INPUTS]; /**< Last 8 readings per input; bit 0 = newest. */
     uint32_t stable;                            /**< Debounced state, bit = 1 when pressed. */
     uint8_t window_mask;                        /**< (1 << window) - 1. */
     uint8_t num_inputs;                         /**< Inputs in use (bits 0..num_inputs-1). */
