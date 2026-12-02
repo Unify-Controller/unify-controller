@@ -206,10 +206,11 @@ Real teams adopt a standard and document where they differ. Ours:
 
 ## 11. Before you open a pull request
 
-- [ ] The code is formatted (saved in VS Code, or ran `clang-format -i`).
+- [ ] `python tools/checks.py all` passes (formatting and clang-tidy).
 - [ ] `pio run` builds with **no warnings** (warnings are errors in our components anyway).
 - [ ] `pio test -e native` passes, if you touched `firmware/components/`.
-- [ ] clang-tidy shows no new warnings in files you changed.
+
+CI runs these checks again on your pull request ([CONTRIBUTING section 5](CONTRIBUTING.md#5-automatic-checks-ci)). The rest of this list is for you and your reviewer:
 - [ ] Every new function has a comment (section 6).
 - [ ] No magic numbers, commented-out code, or stray debug `printf`.
 - [ ] The docs for your subsystem match the code, including test results.

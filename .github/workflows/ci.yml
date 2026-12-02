@@ -1,0 +1,77 @@
+# Continuous integration (CI): GitHub runs these checks automatically on every
+# pull request and every push to main. A pull request can't be merged until
+# they pass (see "Require status checks" in the branch rules).
+#
+# Each check can also be run on your own computer; the command is next to it.
+# What each one does and how to fix a failure: docs/CONTRIBUTING.md, section 5.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# If you push again while a run is still going, cancel the old run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # --- 1. Code checks: unit tests, formatting, static analysis -------------
+  checks:
+    name: Tests, formatting and clang-tidy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # Same tool versions as the VS Code C/C++ extension, so results match.
+      - name: Install tools
+        run: pip install platformio clang-format==23.1.1 clang-tidy==23.1.4
+
+      # Local: cd firmware/handset && pio test -e native
+      - name: Unit tests
+        run: pio test -d firmware/handset -e native
+
+      # Local: python tools/checks.py format   (add --fix to fix)
+      - name: Formatting (clang-format)
+        run: python tools/checks.py format
+
+      # Local: python tools/checks.py tidy
+      - name: Static analysis (clang-tidy)
+        run: python tools/checks.py tidy
+
+  # --- 2. Build the firmware for every device ------------------------------
+  build:
+    name: Build ${{ matrix.device }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Add "dongle" and "headband" here once they have a platformio.ini.
+        device: [handset]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      # The ESP-IDF toolchain is ~1 GB. Keep it between runs so builds take
+      # minutes, not ten. A new cache is made when platformio.ini changes.
+      - name: Cache PlatformIO toolchain
+        uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles(format('firmware/{0}/platformio.ini', matrix.device)) }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      # Local: cd firmware/<device> && pio run -e <device>
+      - name: Build
+        run: pio run -d firmware/${{ matrix.device }} -e ${{ matrix.device }}

@@ -1,5 +1,7 @@
 # Unify Controller
 
+[![CI](https://github.com/justingrino/senior-design/actions/workflows/ci.yml/badge.svg)](https://github.com/justingrino/senior-design/actions/workflows/ci.yml)
+
 A head-tracking headband and a one-hand controller that let a player use one hand and head movement in PC games. Senior Design, University of California, Irvine. Advisor: Prof. Rainer Doemer.
 
 **Target games:** Minecraft Bedrock (Windows) and Minecraft Java first; Valorant and Roblox second.
