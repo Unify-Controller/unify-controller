@@ -2,10 +2,11 @@
  * @file main.c
  * @brief Unify Controller handset firmware entry point.
  *
- * Milestone 1: read and debounce all 15 digital inputs and the thumbstick at
- * 1 kHz, and stream the result on the console for bench validation.
- * Next milestones: USB HID keyboard/mouse output (standalone game test),
- * then ESP-NOW transmission to the dongle.
+ * Today: reads all 15 buttons and the joystick 1000 times a second and
+ * prints them on the serial monitor for testing.
+ * Next: act as a USB keyboard/mouse (USB HID) so it can be tested in a game
+ * on its own, then send inputs to the dongle by radio (ESP-NOW).
+ * See docs/handset/FIRMWARE_DESIGN.md for the full plan.
  */
 #include "esp_app_desc.h"
 #include "esp_log.h"

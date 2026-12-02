@@ -1,21 +1,23 @@
 /**
  * @file hs_input_task.h
- * @brief Handset input pipeline: the real-time task that samples, debounces
- *        and normalizes every input at CONFIG_UNIFY_INPUT_RATE_HZ.
+ * @brief The handset's real-time input loop. It reads, debounces and
+ *        converts every input CONFIG_UNIFY_INPUT_RATE_HZ times a second
+ *        (default 1000).
  *
- * Timing model
- * ------------
- * A hardware general-purpose timer fires at the sample rate. Its ISR only
- * sends a task notification; all work happens in a high-priority task pinned
- * to core 1 (core 0 is left to Wi-Fi/ESP-NOW). Each cycle:
+ * How the timing works
+ * --------------------
+ * A hardware timer fires once per cycle. Its interrupt function (ISR) only
+ * wakes the input task with a task notification; all the work happens in
+ * the task, which runs at high priority on core 1 (core 0 is left for the
+ * Wi-Fi/ESP-NOW radio). Each cycle, with typical times:
  *
  *   1. snapshot all button GPIOs           (< 1 us)
  *   2. debounce                            (< 2 us)
  *   3. read stick X/Y with oversampling    (~ 80-160 us at 4x)
  *   4. normalize + 8-way quantize          (< 5 us)
- *   5. publish a snapshot for consumers    (critical section, < 1 us)
+ *   5. save a snapshot for other tasks     (critical section, < 1 us)
  *
- * Consumers (telemetry now; ESP-NOW and USB HID later) call
+ * Other code (the serial printing now; USB and radio later) calls
  * hs_input_task_get_latest() from any task to get a consistent copy.
  */
 #pragma once

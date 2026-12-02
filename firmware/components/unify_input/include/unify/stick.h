@@ -69,7 +69,7 @@ typedef struct
 /** @brief Clear a sampler before a new measurement. */
 void unify_center_reset(unify_center_sampler_t *sampler);
 
-/** @brief Add one raw sample. Saturates at 65535 samples. */
+/** @brief Add one raw sample. Stops counting after 65535 samples. */
 void unify_center_add(unify_center_sampler_t *sampler, uint16_t raw);
 
 /**
@@ -111,8 +111,8 @@ typedef enum
 /**
  * @brief Tuning for unify_stick_dir8().
  *
- * Two kinds of hysteresis prevent key chatter when the stick sits on a
- * boundary:
+ * Two kinds of hysteresis stop keys from flickering on and off when the
+ * stick sits right on a boundary:
  *  - Radial: a direction activates at @c enter_radius but only releases when
  *    the stick falls below @c exit_radius (exit_radius <= enter_radius).
  *  - Angular: the current sector is kept until the angle leaves it by more
@@ -125,7 +125,8 @@ typedef struct
     float angle_hyst_deg; /**< Extra degrees to hold the current sector, e.g. 4. */
 } unify_dir8_cfg_t;
 
-/** Default tuning from the handset specification (60 % actuation). */
+/** Default tuning from the handset specification: a direction turns on at
+ *  60% of full push, off below 50%, with 4 degrees of angle hysteresis. */
 #define UNIFY_DIR8_CFG_DEFAULT                                                                     \
     ((unify_dir8_cfg_t){.enter_radius = 0.60f, .exit_radius = 0.50f, .angle_hyst_deg = 4.0f})
 

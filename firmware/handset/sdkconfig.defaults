@@ -25,6 +25,6 @@ CONFIG_GPTIMER_ISR_HANDLER_IN_IRAM=y
 
 # --- Console ---------------------------------------------------------------
 # Console on UART0 (the DevKitC "UART" port). The native "USB" port is reserved
-# for the USB HID keyboard/mouse milestone.
+# for later, when the handset acts as a USB keyboard/mouse.
 CONFIG_ESP_CONSOLE_UART_DEFAULT=y
 CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200

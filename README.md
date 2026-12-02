@@ -13,6 +13,8 @@ A head-tracking headband and a one-hand controller that let a player use one han
                                                                 profiles, link-loss failsafe     keyboard + mouse
 ```
 
+Terms like ESP-NOW, USB HID and failsafe are explained in the [Glossary](docs/GLOSSARY.md).
+
 Key decisions:
 - **Devices report physical state; the dongle owns meaning.** The handset sends "Index R pressed, stick at (x, y)". The dongle's active profile turns that into keys and mouse buttons. New games or new outputs (XInput, Nintendo Switch) are dongle-only changes.
 - **Shared code lives in `firmware/components/`.** It is pure C with no hardware access, unit tested on a PC, and identical on every device.
@@ -47,6 +49,7 @@ The last command runs the host unit tests and needs a host GCC; on Windows, inst
 
 ## Documentation
 
+- [Glossary](docs/GLOSSARY.md): plain-English meanings of the technical terms we use
 - [Contributing](docs/CONTRIBUTING.md): ownership, git workflow, how to add files and devices
 - [Code style guide](docs/STYLE_GUIDE.md): BARR-C (C) + C++ Core Guidelines (C++)
 - [Handset firmware design](docs/handset/FIRMWARE_DESIGN.md)
