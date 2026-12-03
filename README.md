@@ -1,6 +1,6 @@
 # Unify Controller
 
-[![CI](https://github.com/justingrino/unify-controller/actions/workflows/ci.yml/badge.svg)](https://github.com/justingrino/unify-controller/actions/workflows/ci.yml)
+[![CI](https://github.com/Unify-Controller/unify-controller/actions/workflows/ci.yml/badge.svg)](https://github.com/Unify-Controller/unify-controller/actions/workflows/ci.yml)
 
 A head-tracking headband and a one-hand controller that let a player use one hand and head movement in PC games. Senior Design, University of California, Irvine. Advisor: Prof. Rainer Doemer.
 
