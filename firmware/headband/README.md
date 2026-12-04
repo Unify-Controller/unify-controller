@@ -8,7 +8,7 @@ The headband measures head movement and sends it to the dongle over ESP-NOW, whe
 
 Huy's prototype lives in a separate repo, [HTr04/Senior-Design-Project](https://github.com/HTr04/Senior-Design-Project), on branch `feature/SDP-026-headband-stage1-tune`. It is an Arduino sketch with a Web Serial tuner, written for the LSM6DSV16X.
 
-**Plan (decided 2026-12-03):** port it to **native ESP-IDF**, built with PlatformIO like the handset, as it moves into this folder. Follow [CONTRIBUTING section 4](../../docs/CONTRIBUTING.md#4-adding-a-new-device-project).
+**Plan (decided 2026-12-03):** port it to **native ESP-IDF**, built with PlatformIO like the handset, as it moves into this folder. **Huy owns this port and will do it when he has time;** others should not change his code in the meantime. Follow [CONTRIBUTING section 4](../../docs/CONTRIBUTING.md#4-adding-a-new-device-project).
 
 - **Carry over the head-look math.** Huy's `headlook_core.h` has no Arduino code in it, so it can move into `firmware/components/` with its host tests mostly unchanged.
 - **Rewrite the hardware parts** (timer, I2C/SPI sensor reads, serial commands, saved settings) on ESP-IDF.
