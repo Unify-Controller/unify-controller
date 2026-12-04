@@ -26,7 +26,7 @@ Plain-English meanings of the technical words used in this repo. If you use a te
 | **Headband** | The head-worn device with a motion sensor (IMU) that turns head movement into mouse movement. |
 | **HID** (USB HID) | "Human Interface Device": the standard USB type for keyboards, mice and game controllers. Any PC accepts a HID device without installing a driver. |
 | **Hysteresis** | Using two different thresholds to turn something on and off, so a value sitting right at the edge doesn't flicker. Example: a stick direction turns on at 60% of full push but only turns off below 50%. |
-| **IMU** | "Inertial measurement unit": a motion sensor (accelerometer + gyroscope). The headband's is an LSM6DSV16X. |
+| **IMU** | "Inertial measurement unit": a motion sensor (accelerometer + gyroscope). The headband's is a BMI270 (SparkFun breakout). |
 | **Interrupt / ISR** | An *interrupt* makes the processor stop what it's doing and immediately run a short function, the *interrupt service routine* (ISR). Our timer triggers one 1000 times a second. |
 | **IRAM** | Fast internal memory. Code that must run even while the flash memory is busy, like an ISR, has to be stored there. |
 | **Kconfig / menuconfig** | ESP-IDF's settings system. `pio run -t menuconfig` opens a text menu where you change settings (like the sample rate) without editing code. |

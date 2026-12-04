@@ -9,9 +9,9 @@ A head-tracking headband and a one-hand controller that let a player use one han
 ## System architecture
 
 ```
- Headband (XIAO ESP32-S3 + LSM6DSV16X)  ──┐
+ Headband (XIAO ESP32-S3 + BMI270)      ──┐
                                           ├─ ESP-NOW 2.4 GHz ─▶ Dongle (XIAO ESP32-S3) ─ USB HID ─▶ Windows PC
- Handset (ESP32-S3 + stick + 14 buttons) ─┘                     merges inputs, owns game         sees a standard
+ Handset (ESP32-S3 + stick + 15 buttons) ─┘                     merges inputs, owns game         sees a standard
                                                                 profiles, link-loss failsafe     keyboard + mouse
 ```
 
@@ -20,7 +20,7 @@ Terms like ESP-NOW, USB HID and failsafe are explained in the [Glossary](docs/GL
 Key decisions:
 - **Devices report physical state; the dongle owns meaning.** The handset sends "Index R pressed, stick at (x, y)". The dongle's active profile turns that into keys and mouse buttons. New games or new outputs (XInput, Nintendo Switch) are dongle-only changes.
 - **Shared code lives in `firmware/components/`.** It is pure C with no hardware access, unit tested on a PC, and identical on every device.
-- **Native ESP-IDF via PlatformIO.** No Arduino layer; versions are pinned in each `platformio.ini`.
+- **Native ESP-IDF via PlatformIO.** No Arduino layer; versions are pinned in each `platformio.ini`. The headband is the one staged exception: its existing Arduino code moves in as a PlatformIO project first, then is ported to ESP-IDF (see [firmware/headband](firmware/headband/README.md)).
 
 ## Repository layout
 
